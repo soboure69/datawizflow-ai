@@ -64,9 +64,10 @@ def _schema_text(executor: SQLExecutor) -> str:
 def run_sql(*, question: str, sql_text: str, executor: SQLExecutor, history: HistoryStore, language: str, model: str) -> None:
     try:
         validate_readonly_sql(sql_text)
-        sql_to_run = ensure_limit(sql_text, limit=int(st.session_state.get("nl2sql_limit") or 200))
+        row_cap = int(st.session_state.get("nl2sql_limit") or 200)
+        sql_to_run = ensure_limit(sql_text, limit=row_cap, dialect=executor.get_dialect())
         started = time.perf_counter()
-        result = executor.execute(sql_to_run, timeout=30)
+        result = executor.execute(sql_to_run, timeout=30, max_rows=row_cap)
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         frame = pd.DataFrame(result.rows, columns=result.columns) if result.columns else pd.DataFrame()
         st.session_state["nl2sql_df"] = frame
@@ -97,7 +98,10 @@ def run_sql(*, question: str, sql_text: str, executor: SQLExecutor, history: His
             database_url=mask_url(executor.database_url),
         )
         _LOGGER.info("query error %s", exc)
-        show_safe_error(exc, "nl2sql")
+        if isinstance(exc, TimeoutError):
+            st.error(str(exc))
+        else:
+            show_safe_error(exc, "nl2sql")
 
 
 init_app()
@@ -195,7 +199,9 @@ with check_col:
     if st.button(L("check_syntax"), disabled=not sql_text.strip()):
         try:
             validate_readonly_sql(sql_text)
-            executor.explain(ensure_limit(sql_text, int(st.session_state.get("nl2sql_limit") or 200)))
+            executor.explain(
+                ensure_limit(sql_text, int(st.session_state.get("nl2sql_limit") or 200), dialect=executor.get_dialect())
+            )
             st.success(L("syntax_ok"))
         except Exception as exc:
             show_safe_error(exc, "nl2sql")

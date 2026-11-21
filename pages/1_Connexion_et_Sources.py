@@ -121,9 +121,16 @@ sql_text = st.text_area("SQL", value="SELECT 1 AS ok", height=120, key="connecti
 if st.button(L("run"), key="connection_run"):
     try:
         validate_readonly_sql(sql_text)
-        result = SQLExecutor(active_url).execute(ensure_limit(sql_text, 200), timeout=30)
+        executor = SQLExecutor(active_url)
+        result = executor.execute(
+            ensure_limit(sql_text, 200, dialect=executor.get_dialect()),
+            timeout=30,
+            max_rows=200,
+        )
         frame = pd.DataFrame(result.rows, columns=result.columns) if result.columns else pd.DataFrame()
         st.dataframe(frame, use_container_width=True)
+    except TimeoutError as exc:
+        st.error(str(exc))
     except Exception as exc:
         show_safe_error(exc, "sources")
 

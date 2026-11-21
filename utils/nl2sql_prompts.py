@@ -6,9 +6,10 @@ def build_nl2sql_prompt(*, question: str, schema: str, language: str = "FR", dia
     if lang not in {"FR", "EN"}:
         lang = "EN"
     dialect_name = dialect or "SQLite"
+    mssql = dialect_name.lower() == "mssql"
 
     if lang == "FR":
-        return f"""RÔLE:
+        prompt = f"""RÔLE:
 Tu es un expert SQL pour {dialect_name}.
 
 OBJECTIF:
@@ -51,7 +52,7 @@ QUESTION UTILISATEUR:
 
 SQL:"""
     else:
-        return f"""ROLE:
+        prompt = f"""ROLE:
 You are an expert SQL engineer for {dialect_name}.
 
 GOAL:
@@ -93,3 +94,18 @@ USER QUESTION:
 {question}
 
 SQL:"""
+    return _mssql_cap(prompt) if mssql else prompt
+
+
+def _mssql_cap(prompt: str) -> str:
+    text = prompt.replace("LIMIT 200;\n", "\n")
+    text = text.replace("SELECT p.category", "SELECT TOP (200) p.category")
+    text = text.replace("SELECT r.region_name", "SELECT TOP (200) r.region_name")
+    text = text.replace(
+        "ajoute LIMIT 200 si aucun LIMIT n'est présent.",
+        "limite le résultat avec TOP (200). N'utilise pas LIMIT.",
+    )
+    return text.replace(
+        "add LIMIT 200 if no LIMIT is present.",
+        "limit the result with TOP (200). Do not use LIMIT.",
+    )

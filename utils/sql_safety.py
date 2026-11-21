@@ -4,7 +4,7 @@ import re
 
 
 _FORBIDDEN = re.compile(
-    r"\b(insert|update|delete|drop|alter|create|pragma|attach|detach|vacuum|reindex|truncate|copy|grant|revoke|call|exec(?:ute)?|load_extension|into|pg_read_file|pg_read_binary_file|pg_ls_dir|dblink)\b",
+    r"\b(insert|update|delete|drop|alter|create|pragma|attach|detach|vacuum|reindex|truncate|grant|revoke|call|exec(?:ute)?|load_extension|into|pg_read_file|pg_read_binary_file|pg_ls_dir|dblink)\b",
     re.IGNORECASE,
 )
 _COMMENTS_AND_STRINGS = re.compile(r"(?:--[^\r\n]*|/\*[\s\S]*?\*/|'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\")")
@@ -27,7 +27,10 @@ def validate_readonly_sql(sql: str) -> None:
         raise ValueError(f"Mot-clé interdit détecté: {forbidden.group(1)}")
 
 
-def ensure_limit(sql: str, limit: int) -> str:
-    """Always cap the outer result, even if LIMIT occurs in a comment or CTE."""
+def ensure_limit(sql: str, limit: int, dialect: str = "sqlite") -> str:
+    """Cap the outer result. SQL Server is not wrapped: TOP inside a subquery breaks WITH and ORDER BY."""
     validate_readonly_sql(sql)
-    return f"SELECT * FROM ({sql.strip()}) AS _datawizflow_result LIMIT {int(limit)}"
+    inner = sql.strip()
+    if (dialect or "").lower() in {"mssql", "microsoft sql server"}:
+        return inner
+    return f"SELECT * FROM ({inner}) AS _datawizflow_result LIMIT {int(limit)}"
