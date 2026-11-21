@@ -22,8 +22,8 @@ STRINGS: dict[str, dict[str, str]] = {
     },
     "card_viz_title": {"FR": "DataViz", "EN": "DataViz"},
     "card_viz_body": {
-        "FR": "Décrivez un graphique. Le modèle écrit du Matplotlib ou du Plotly, exécuté dans un bac à sable.",
-        "EN": "Describe a chart. The model writes Matplotlib or Plotly, executed in a sandbox.",
+        "FR": "Décrivez un graphique. Le modèle propose une spécification JSON, vérifiée puis dessinée avec Plotly.",
+        "EN": "Describe a chart. The model proposes a JSON specification, checked and drawn with Plotly.",
     },
     "card_assistant_title": {"FR": "Assistant data", "EN": "Data assistant"},
     "card_assistant_body": {
@@ -135,9 +135,9 @@ STRINGS: dict[str, dict[str, str]] = {
     "library_static": {"FR": "Statique (Matplotlib)", "EN": "Static (Matplotlib)"},
     "library_interactive": {"FR": "Interactif (Plotly)", "EN": "Interactive (Plotly)"},
     "viz_question": {"FR": "Quel graphique voulez-vous ?", "EN": "Which chart do you want?"},
-    "generate_code": {"FR": "Générer le code", "EN": "Generate code"},
-    "run_code": {"FR": "Exécuter le code", "EN": "Run code"},
-    "code_editable": {"FR": "Code Python éditable", "EN": "Editable Python code"},
+    "generate_code": {"FR": "Proposer une spécification", "EN": "Propose a specification"},
+    "run_code": {"FR": "Dessiner le graphique", "EN": "Draw the chart"},
+    "code_editable": {"FR": "Spécification JSON", "EN": "JSON specification"},
     "download_png": {"FR": "Télécharger PNG", "EN": "Download PNG"},
     "download_pdf": {"FR": "Télécharger PDF", "EN": "Download PDF"},
     "download_html": {"FR": "Télécharger HTML", "EN": "Download HTML"},

@@ -63,6 +63,20 @@ Parcours à montrer, une fois l'application ouverte :
 4. **Assistant** : expliquer ce dernier résultat, ou demander un squelette de notebook.
 5. **Configuration** : URL Ollama, modèle, température, et diagnostics (Ollama, base, Whisper).
 
+Accueil :
+
+![Accueil de DataWizflow AI](docs/accueil.png)
+
+NL2SQL, question « Revenu total par région » sur `db/demo.db` (SQL relu, puis 4 lignes) :
+
+![Question, SQL et résultat par région](docs/nl2sql.png)
+
+DataViz, spécification JSON relue, puis graphique Plotly :
+
+![Spécification JSON du graphique](docs/dataviz-spec.png)
+
+![Revenu par région en barres](docs/dataviz.png)
+
 Le sélecteur de langue de la barre latérale change les libellés et la langue demandée au modèle.
 
 ## Code
