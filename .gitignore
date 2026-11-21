@@ -31,3 +31,8 @@ uploads/
 logs/
 *.log
 exports/
+
+# Notes et brouillons hors projet
+mesnotes.md
+tmp-*.txt
+tmp-pdf-check/
