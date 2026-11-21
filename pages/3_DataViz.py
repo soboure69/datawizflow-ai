@@ -94,16 +94,6 @@ st.dataframe(frame.head(10), use_container_width=True)
 st.caption(f"{L('rows')} {len(frame)} · {L('columns')} {len(frame.columns)} · {L('nulls')} {int(frame.isna().sum().sum())}")
 st.write(", ".join(f"{col} ({frame[col].dtype})" for col in frame.columns))
 
-library_labels = {"matplotlib": L("library_static"), "plotly": L("library_interactive")}
-default_library = "plotly" if st.session_state.get("viz_library") == "plotly" else "matplotlib"
-st.radio(
-    L("default_library"),
-    ["matplotlib", "plotly"],
-    index=0 if default_library == "matplotlib" else 1,
-    format_func=lambda key: library_labels[key],
-    key="viz_library_choice",
-)
-
 examples = _examples(frame, language)
 example_name = st.selectbox(L("examples"), list(examples.keys()))
 if st.button(L("load_example"), disabled=example_name == "—"):
@@ -135,7 +125,7 @@ if st.button(L("generate_code"), disabled=not request.strip()):
             columns=[str(col) for col in frame.columns],
             column_types={str(col): str(frame[col].dtype) for col in frame.columns},
             sample=sample,
-            library=str(st.session_state.get("viz_library_choice")),
+            library="plotly",
             language=language,
         )
         st.session_state["viz_code"] = code

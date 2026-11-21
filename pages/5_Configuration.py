@@ -39,7 +39,6 @@ with st.form("ollama_form"):
     current_temperature = min(1.0, max(0.1, round(current_temperature, 1)))
     temperature = st.slider(L("temperature"), min_value=0.1, max_value=1.0, value=current_temperature, step=0.1)
     timeout = st.number_input(L("timeout"), min_value=5, max_value=300, value=int(st.session_state.get("ollama_timeout") or 60))
-    library = st.selectbox(L("default_library"), ["plotly", "matplotlib"], index=0 if st.session_state.get("viz_library") == "plotly" else 1)
     theme = st.selectbox(L("theme"), ["light", "dark"], index=0 if st.session_state.get("viz_theme") != "dark" else 1)
     saved = st.form_submit_button(L("save_settings"))
 
@@ -48,7 +47,7 @@ if saved:
     st.session_state["ollama_model"] = str(model).strip()
     st.session_state["ollama_temperature"] = float(temperature)
     st.session_state["ollama_timeout"] = float(timeout)
-    st.session_state["viz_library"] = library
+    st.session_state["viz_library"] = "plotly"
     st.session_state["viz_theme"] = theme
     manager = ConfigManager()
     raw = manager.load_raw()
@@ -58,7 +57,7 @@ if saved:
     raw["ollama"]["temperature"] = float(temperature)
     raw["ollama"]["timeout"] = float(timeout)
     raw.setdefault("dataviz", {})
-    raw["dataviz"]["default_library"] = library
+    raw["dataviz"]["default_library"] = "plotly"
     raw["dataviz"]["theme"] = theme
     manager.save_raw(raw)
     _write_theme(theme)
