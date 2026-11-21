@@ -1,3 +1,5 @@
+"""Essai manuel de génération SQL. Nécessite Ollama. Ce n'est pas un test pytest."""
+
 from dotenv import load_dotenv
 
 from services.config_manager import ConfigManager

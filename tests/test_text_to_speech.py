@@ -22,7 +22,7 @@ def test_summarize_dataframe_english() -> None:
     assert "First row: region East." in text
 
 
-def test_synthesize_speech_writes_wav(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_synthesize_speech_writes_wav() -> None:
     def _fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         env = kwargs["env"]
         assert isinstance(env, dict)
@@ -32,10 +32,19 @@ def test_synthesize_speech_writes_wav(monkeypatch: pytest.MonkeyPatch) -> None:
         assert env["TTS_LANG"] == "fr-FR"
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    monkeypatch.setattr(tts.subprocess, "run", _fake_run)
-    monkeypatch.setattr(tts.os, "name", "nt")
-    wav = tts.synthesize_speech("Bonjour", "FR")
+    wav = tts.synthesize_speech("Bonjour", "FR", runner=_fake_run)
     assert wav.startswith(b"RIFF")
+
+
+def test_synthesize_speech_skips_windows_voices_elsewhere(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(tts.os, "name", "posix")
+
+    def _forbidden(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise AssertionError("powershell should not start")
+
+    monkeypatch.setattr(tts.subprocess, "run", _forbidden)
+    with pytest.raises(RuntimeError, match="Windows"):
+        tts.synthesize_speech("Bonjour", "FR")
 
 
 def test_synthesize_speech_rejects_empty() -> None:

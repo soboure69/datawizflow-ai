@@ -34,12 +34,11 @@ L'historique reste visible même sans résultat à l'écran. **Charger** remet l
 Ouvrez **DataViz**.
 
 - Source : nouveau fichier, fichier déjà chargé, ou dernier tableau NL2SQL.
-- Choisissez Matplotlib (image) ou Plotly (graphique interactif).
 - Décrivez le graphique, ou chargez un exemple proposé à partir des colonnes.
-- Relisez le code Python, puis exécutez-le.
-- Téléchargez PNG ou PDF pour Matplotlib, HTML pour Plotly. Le PNG Plotly n'apparaît que si le paquet `kaleido` est installé.
+- Le modèle propose une spécification JSON (type, colonnes, agrégation). Relisez-la, puis exécutez-la. Aucun code Python du modèle n'est lancé.
+- Téléchargez le graphique en HTML.
 
-Si le code vise une colonne absente, le message d'erreur s'affiche sous le bouton. Corrigez les noms puis relancez.
+Si la spécification vise une colonne absente, le message d'erreur s'affiche sous le bouton. Corrigez les noms puis relancez.
 
 ## Demander un avis
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
@@ -43,14 +44,18 @@ def summarize_dataframe(frame: pd.DataFrame, language: str = "FR") -> str:
     return sentence
 
 
-def synthesize_speech(text: str, language: str = "FR") -> bytes:
+def synthesize_speech(
+    text: str,
+    language: str = "FR",
+    runner: Callable[..., subprocess.CompletedProcess[str]] | None = None,
+) -> bytes:
     """Return a WAV of the text, spoken by the installed Windows voice."""
     spoken = " ".join(str(text or "").split())
     if not spoken:
         raise ValueError("Rien à lire.")
     if len(spoken) > 600:
         spoken = spoken[:600].rsplit(" ", 1)[0]
-    if os.name != "nt":
+    if runner is None and os.name != "nt":
         raise RuntimeError("La lecture vocale utilise les voix installées sur Windows.")
     culture = "en-US" if (language or "FR").upper() == "EN" else "fr-FR"
     with tempfile.TemporaryDirectory() as tmp:
@@ -60,7 +65,8 @@ def synthesize_speech(text: str, language: str = "FR") -> bytes:
         wav_path = folder / "speech.wav"
         script_path.write_text(_SCRIPT, encoding="utf-8")
         text_path.write_text(spoken, encoding="utf-8")
-        completed = subprocess.run(
+        run = runner or subprocess.run
+        completed = run(
             ["powershell", "-NoProfile", "-NonInteractive", "-File", str(script_path)],
             env={**os.environ, "TTS_TEXT": str(text_path), "TTS_WAV": str(wav_path), "TTS_LANG": culture},
             capture_output=True,

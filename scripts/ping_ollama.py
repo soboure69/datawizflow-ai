@@ -1,3 +1,5 @@
+"""Vérification manuelle d'Ollama. Ce n'est pas un test pytest."""
+
 from ollama import Client
 
 client = Client(base_url="http://localhost:11434")
